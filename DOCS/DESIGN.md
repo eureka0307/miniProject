@@ -181,7 +181,7 @@ CREATE TABLE sync_errors (
     "hrv": {"status": "데이터 부족", "current": 48.0},
     "body_battery": {"status": "지원 안 됨"}
   },
-  "garmin_race_predictions_reference": {"5k": "...", "...": "..."}
+  "garmin_race_predictions_reference": {"captured_date": "2026-12-09", "5k": "...", "...": "..."}
 }
 ```
 

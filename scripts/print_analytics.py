@@ -19,6 +19,7 @@ def main() -> None:
 
     conn = cache.connect()
     obs = {m: cache.get_observations(conn, m) for m in analyze.METRICS}
+    race = cache.get_latest_race_prediction(conn)
     conn.close()
 
     snap = args.snapshot
@@ -26,7 +27,7 @@ def main() -> None:
     for m, rows in obs.items():
         c = weekly.counts(rows, snap)
         print(f"{m}: {sum(c.values())} obs, weekly counts {list(c.values())}")
-    print(json.dumps(analyze.build_analytics(obs, snap), ensure_ascii=False, indent=2))
+    print(json.dumps(analyze.build_analytics(obs, snap, race), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

@@ -44,7 +44,8 @@
 ## 진행 규칙 (HANDOFF.md 준수)
 - 각 Task가 끝나면 확인 명령의 실제 출력을 보여 줍니다.
 - `.env`를 읽거나 출력하지 않습니다. 자격 증명은 vendor 프로세스 환경으로만 넘깁니다. `vendor/`는 수정하지 않습니다.
-- 실제 네트워크를 쓰는 곳은 Task 1, 2, 4, 9, 10의 수동 확인뿐입니다. pytest 테스트는 AC7을 빼면 모두 오프라인입니다.
+- 실제 네트워크를 쓰는 곳은 Task 1, 2, 4, 9, 10의 수동 확인과 Task 5의 응답 녹화(1회)뿐입니다.
+  - Task 5 녹화는 `scripts/record_responses.py`로 실제 계정에서 받습니다(사용자 확정, 2026-12-10). 원문은 git 제외 폴더 `data/recordings/`에 두고, `scripts/build_fixtures.py`가 동기화에 쓰는 필드만 골라 `tests/fixtures/mcp_responses/`에 저장합니다. pytest 테스트는 AC7을 빼면 모두 오프라인입니다.
 - 위험 요소
   - Garmin 로그인 실패나 vendor 실행 불가(Task 1, 2)는 Seed 종료 조건상 멈추고 보고합니다.
   - Bedrock 접속 불가(Task 4)도 같습니다.

@@ -176,10 +176,18 @@
   | body_battery | `get_daily_wellness` | `stress.bodyBatteryValuesArray[*][2]`의 최댓값 (인덱스 2 = `bodyBatteryLevel`, 설명자 목록으로 확인) | `stress.calendarDate` |
   | (비교용) 레이스 예측 | `get_race_predictions` | `time5K`, `time10K`, `timeHalfMarathon`, `timeMarathon` (초) | `calendarDate` |
 
-  - 위 표는 2026-12-09 하루치 응답 1건으로 확인했습니다. 기록이 없는 날의 응답 모양(빈 목록, null)은 Task 5에서 스키마 검사를 만들 때 확인합니다.
-  - vo2max (Task 2, 2026-12-10 확인)
-    - 기록이 없는 날은 `max_metrics`가 빈 목록으로 옵니다. 12주(84일) 중 40일에 값이 있었습니다.
-    - 응답의 `calendarDate`가 요청 날짜와 같을 때만 그날 값으로 저장하고, 나머지 날은 건너뜁니다.
+  - 위 표는 2026-12-09 하루치 응답 1건으로 확인했습니다. 기록이 없는 날의 모양은 Task 5에서 91일치(2026-09-10 ~ 12-09) 녹화로 확인했습니다(2026-12-10).
+    - vo2max: `max_metrics`가 빈 목록으로 옵니다(91일 중 46일).
+    - hrv: `hrvSummary`는 있고 `lastNightAvg`가 null입니다(7일).
+    - sleep: `dailySleepDTO`는 있고 `sleepScores` 키가 없습니다(7일).
+    - resting_hr: 녹화 기간에는 빈 날이 없었습니다.
+  - 응답의 `calendarDate`가 요청 날짜와 같을 때만 그날 값으로 저장하고, 나머지 날은 건너뜁니다. 모든 지표에 같은 규칙을 씁니다.
+  - 스키마 검사 (`schemas.py`, Task 5)
+    - 읽는 필드만 검사하고 다른 필드는 무시합니다.
+    - **값 없음으로 보는 경우**(그날만 건너뜀): 담는 객체가 없거나 null, 값이 null, 빈 목록.
+    - **검사 실패로 보는 경우**(그 지표 전체를 쓰지 않음): 응답이 객체가 아님, 숫자 자리에 문자열·불리언, 날짜가 `YYYY-MM-DD`가 아님, Body Battery 설명자 목록에 `bodyBatteryLevel`이 없음. 도구가 오류를 돌려준 경우도 같게 처리합니다.
+    - `sync_errors`에는 도구 이름과 "날짜 + 필드 경로 + 오류 종류"만 남기고 응답 값은 남기지 않습니다.
+  - 레이스 예측은 동기화할 때마다 `calendarDate`와 4개 기록(초)만 기준일 날짜로 1건 저장합니다. analytics_json의 `garmin_race_predictions_reference`에는 저장 날짜(`captured_date`)와 VDOT 추정과 같은 형식의 시간 문자열이 들어갑니다.
 - 신원 필드
   - vendor의 `strip_pii`가 이미 `userProfilePK`, `displayName`, `ownerId`, 좌표 등을 지웁니다.
   - 앱이 추가로 지울 후보: `deviceId`, `dailySleepDTO.id`. Task 7에서 확정합니다.

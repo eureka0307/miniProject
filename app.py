@@ -29,9 +29,10 @@ def load_analytics() -> dict:
     conn = cache.connect()
     try:
         obs = {m: cache.get_observations(conn, m) for m in analyze.METRICS}
+        race = cache.get_latest_race_prediction(conn)
     finally:
         conn.close()
-    return analyze.build_analytics(obs, config.snapshot_date())
+    return analyze.build_analytics(obs, config.snapshot_date(), race)
 
 
 @st.cache_resource(show_spinner="Garmin 도구 목록을 불러오는 중...")

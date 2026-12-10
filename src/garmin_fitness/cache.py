@@ -1,9 +1,14 @@
 """SQLite 캐시 접근 (DESIGN.md 4장).
 
-Task 2에서는 observations, sync_state 두 테이블만 씁니다.
-race_predictions, sync_errors는 Task 5에서 더합니다.
+- observations: 지표별 하루 값. (metric, obs_date)가 기본 키라 다시 받아도 덮어씁니다.
+- sync_state: 지표별로 커밋에 성공한 마지막 날짜.
+- race_predictions: Garmin 레이스 예측(비교용). 동기화한 날마다 1건.
+- sync_errors: 스키마 검사 실패 요약. 응답 원문은 저장하지 않습니다.
+
+이 모듈의 쓰기 함수는 커밋하지 않습니다. 트랜잭션 경계는 sync.py가 정합니다.
 """
 
+import json
 import sqlite3
 from datetime import date
 from pathlib import Path
@@ -23,6 +28,17 @@ CREATE TABLE IF NOT EXISTS sync_state (
   metric           TEXT PRIMARY KEY,
   last_synced_date TEXT NOT NULL,
   synced_at        TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS race_predictions (
+  captured_date TEXT PRIMARY KEY,
+  payload_json  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sync_errors (
+  occurred_at TEXT NOT NULL,
+  tool        TEXT NOT NULL,
+  reason      TEXT NOT NULL
 );
 """
 
@@ -73,3 +89,36 @@ def get_observations(conn: sqlite3.Connection, metric: str) -> list[tuple[date, 
         (metric,),
     ).fetchall()
     return [(date.fromisoformat(d), v) for d, v in rows]
+
+
+def delete_before(conn: sqlite3.Connection, metric: str, start: date) -> int:
+    """창 시작일보다 오래된 행을 지웁니다. 지운 행 수를 돌려줍니다."""
+    cur = conn.execute(
+        "DELETE FROM observations WHERE metric = ? AND obs_date < ?", (metric, start.isoformat())
+    )
+    return cur.rowcount
+
+
+def save_race_prediction(conn: sqlite3.Connection, captured_date: date, payload: dict) -> None:
+    """그날의 레이스 예측 1건을 덮어쓰기로 저장합니다."""
+    conn.execute(
+        "INSERT INTO race_predictions (captured_date, payload_json) VALUES (?, ?) "
+        "ON CONFLICT (captured_date) DO UPDATE SET payload_json = excluded.payload_json",
+        (captured_date.isoformat(), json.dumps(payload, ensure_ascii=False, sort_keys=True)),
+    )
+
+
+def get_latest_race_prediction(conn: sqlite3.Connection) -> tuple[date, dict] | None:
+    """가장 최근에 저장한 레이스 예측. 없으면 None."""
+    row = conn.execute(
+        "SELECT captured_date, payload_json FROM race_predictions "
+        "ORDER BY captured_date DESC LIMIT 1"
+    ).fetchone()
+    return (date.fromisoformat(row[0]), json.loads(row[1])) if row else None
+
+
+def add_sync_error(conn: sqlite3.Connection, occurred_at: str, tool: str, reason: str) -> None:
+    conn.execute(
+        "INSERT INTO sync_errors (occurred_at, tool, reason) VALUES (?, ?, ?)",
+        (occurred_at, tool, reason),
+    )
