@@ -153,7 +153,7 @@
   - `scripts/auth.py`를 대화형으로 실행해 로그인합니다(MFA 지원). 토큰은 `~/.garminconnect/oauth1_token.json`, `oauth2_token.json`에 저장됩니다.
   - 앱은 `.env` 값을 읽지 않습니다. `uv run --env-file`로 vendor 프로세스에 경로만 넘깁니다.
 - 도구: 모두 24개이고, 쓰기 도구는 `create_running_workout` 하나입니다(코드로 확인).
-  - `ALLOWED_TOOLS` 제안: 이를 뺀 읽기 전용 23개 전부입니다. **사용자 확인 대기**
+  - `ALLOWED_TOOLS`: 이를 뺀 읽기 전용 23개 전부입니다(사용자 확정, 2026-12-10). `config.py`에 명시적 목록으로 둡니다.
 - 지표별 하루 값 출처 (모두 `date` 인자 하나, 하루에 1번 호출)
 
   | 지표 | 도구 | 값 필드 | 날짜 필드 |
@@ -166,6 +166,9 @@
   | (비교용) 레이스 예측 | `get_race_predictions` | `time5K`, `time10K`, `timeHalfMarathon`, `timeMarathon` (초) | `calendarDate` |
 
   - 위 표는 2026-12-09 하루치 응답 1건으로 확인했습니다. 기록이 없는 날의 응답 모양(빈 목록, null)은 Task 5에서 스키마 검사를 만들 때 확인합니다.
+  - vo2max (Task 2, 2026-12-10 확인)
+    - 기록이 없는 날은 `max_metrics`가 빈 목록으로 옵니다. 12주(84일) 중 40일에 값이 있었습니다.
+    - 응답의 `calendarDate`가 요청 날짜와 같을 때만 그날 값으로 저장하고, 나머지 날은 건너뜁니다.
 - 신원 필드
   - vendor의 `strip_pii`가 이미 `userProfilePK`, `displayName`, `ownerId`, 좌표 등을 지웁니다.
   - 앱이 추가로 지울 후보: `deviceId`, `dailySleepDTO.id`. Task 7에서 확정합니다.
