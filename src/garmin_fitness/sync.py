@@ -11,13 +11,16 @@
 
 레이스 예측(get_race_predictions)은 지표가 끝난 뒤 1번 불러 snapshot_date로 저장합니다.
 시간 제한과 재시도는 없습니다(DESIGN.md 5장, 감수하는 위험).
+진행 알림(progress)은 날짜 하나를 받을 때마다 부릅니다. 대시보드가 진행 표시에 씁니다.
+알림 함수에서 예외가 나면(예: Streamlit이 화면을 다시 그리느라 스크립트를 멈춤) 그 지표는
+커밋 전이라 쓰지 않습니다. 다시 실행하면 같은 범위를 다시 가져옵니다.
 """
 
 import asyncio
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 from garmin_fitness import cache, mcp_client, schemas
 from garmin_fitness.config import CACHE_PATH, snapshot_date, window_start
@@ -31,6 +34,14 @@ METRIC_TOOLS: dict[str, str] = {
     "body_battery": "get_daily_wellness",
 }
 RACE_TOOL = "get_race_predictions"
+
+# 진행 알림: (지표 이름, 받은 날 수, 받을 날 수). 대시보드가 진행 표시에 씁니다.
+# 레이스 예측은 지표 이름 자리에 RACE_TOOL을 넘깁니다.
+Progress = Callable[[str, int, int], None]
+
+
+def _no_progress(name: str, done: int, total: int) -> None:
+    pass
 
 
 class ToolClient(Protocol):
@@ -78,18 +89,22 @@ def _record_error(conn, tool: str, reason: str) -> None:
         cache.add_sync_error(conn, _now(), tool, reason)
 
 
-async def sync_metric(client: ToolClient, conn, metric: str, snapshot: date) -> MetricResult:
+async def sync_metric(
+    client: ToolClient, conn, metric: str, snapshot: date, progress: Progress = _no_progress
+) -> MetricResult:
     tool = METRIC_TOOLS[metric]
     extract = schemas.EXTRACTORS[metric]
     start, end = fetch_range(snapshot, cache.get_last_synced_date(conn, metric))
     days = (end - start).days + 1
 
     rows: list[tuple[date, float]] = []
+    progress(metric, 0, days)
     try:
         responses = []
         for i in range(days):
             day = start + timedelta(days=i)
             responses.append((day, await client.call_tool(tool, {"date": day.isoformat()})))
+            progress(metric, i + 1, days)
         # 모두 받은 뒤 검사합니다. 하나라도 실패하면 아무것도 쓰지 않습니다.
         for day, data in responses:
             try:
@@ -111,10 +126,14 @@ async def sync_metric(client: ToolClient, conn, metric: str, snapshot: date) -> 
     return MetricResult(metric, start, end, days, len(rows), deleted)
 
 
-async def sync_race_predictions(client: ToolClient, conn, snapshot: date) -> str | None:
+async def sync_race_predictions(
+    client: ToolClient, conn, snapshot: date, progress: Progress = _no_progress
+) -> str | None:
     """레이스 예측 1건을 저장합니다. 실패하면 이유를 돌려줍니다(캐시는 그대로)."""
+    progress(RACE_TOOL, 0, 1)
     try:
         payload = schemas.parse_race_predictions(await client.call_tool(RACE_TOOL, {}))
+        progress(RACE_TOOL, 1, 1)
     except (schemas.SchemaError, mcp_client.ToolCallError) as e:
         reason = f"{type(e).__name__}: {e}"
         _record_error(conn, RACE_TOOL, reason)
@@ -129,10 +148,11 @@ async def sync_all(
     conn,
     snapshot: date,
     metrics: tuple[str, ...] = tuple(METRIC_TOOLS),
+    progress: Progress = _no_progress,
 ) -> SyncResult:
     """열린 클라이언트와 캐시로 동기화합니다. 테스트는 녹화 응답 클라이언트를 넘깁니다."""
-    results = [await sync_metric(client, conn, m, snapshot) for m in metrics]
-    race_error = await sync_race_predictions(client, conn, snapshot)
+    results = [await sync_metric(client, conn, m, snapshot, progress) for m in metrics]
+    race_error = await sync_race_predictions(client, conn, snapshot, progress)
     return SyncResult(results, race_error)
 
 
@@ -140,12 +160,13 @@ async def run_async(
     snapshot: date | None = None,
     cache_path: Path | str = CACHE_PATH,
     metrics: tuple[str, ...] = tuple(METRIC_TOOLS),
+    progress: Progress = _no_progress,
 ) -> SyncResult:
     snapshot = snapshot or snapshot_date()
     conn = cache.connect(cache_path)
     try:
         async with mcp_client.connect() as client:
-            return await sync_all(client, conn, snapshot, metrics)
+            return await sync_all(client, conn, snapshot, metrics, progress)
     finally:
         conn.close()
 

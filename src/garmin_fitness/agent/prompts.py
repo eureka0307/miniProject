@@ -1,6 +1,7 @@
-"""에이전트 시스템 프롬프트 (DESIGN.md 7장).
+"""에이전트 프롬프트 (DESIGN.md 7장).
 
-Task 4 범위: 채팅용 시스템 프롬프트. 해석 리포트 프롬프트는 Task 8에서 더합니다.
+- 시스템 프롬프트: 규칙 + analytics_json 원문. 채팅과 리포트가 같이 씁니다.
+- 리포트 요청: 해석 리포트를 만들 때 사용자 메시지로 넣는 고정 문구(Task 8).
 """
 
 import json
@@ -24,6 +25,19 @@ SYSTEM_PROMPT_TEMPLATE = """당신은 Garmin 러닝 워치 사용자의 러닝 �
 
 [analytics_json]
 {analytics_json}
+"""
+
+
+REPORT_REQUEST = """analytics_json만 보고 해석 리포트를 작성해 주세요. 도구는 부르지 않습니다.
+
+다음 순서로 짧은 단락이나 목록으로 씁니다.
+1. 러닝 능력: VO2max 현재값, 12주 변화, 주당 기울기, 4주 예측, VDOT 추정 기록(현재와 4주 예측)
+2. 회복 지표: HRV, 수면 점수, 안정시 심박, Body Battery의 현재값과 12주 추세
+3. 종합: 러닝 능력과 회복 추세를 함께 본 한두 문장
+
+수치는 analytics_json 값을 그대로 옮기되, 읽기 쉽게 소수 첫째 자리(기울기는 둘째 자리)까지만 적습니다.
+'추정', '데이터 부족', '지원 안 됨' 표기 규칙을 지킵니다.
+garmin_race_predictions_reference가 있으면 Garmin 예측은 비교용이라고 밝히고 VDOT 추정과 섞지 않습니다.
 """
 
 

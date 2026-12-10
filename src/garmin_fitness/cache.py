@@ -82,6 +82,15 @@ def set_sync_state(
     )
 
 
+def get_last_sync_date(conn: sqlite3.Connection) -> date | None:
+    """마지막으로 성공한 동기화 날짜: 지표들의 synced_at 날짜 중 가장 늦은 것.
+
+    오래된 데이터 표시 기준입니다(사용자 확정, 2026-12-10). 기록이 없으면 None.
+    """
+    row = conn.execute("SELECT MAX(synced_at) FROM sync_state").fetchone()
+    return date.fromisoformat(row[0][:10]) if row and row[0] else None
+
+
 def get_observations(conn: sqlite3.Connection, metric: str) -> list[tuple[date, float]]:
     """한 지표의 관측값을 날짜 순으로 돌려줍니다."""
     rows = conn.execute(

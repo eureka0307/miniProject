@@ -354,3 +354,38 @@ def test_race_prediction_schema_failure_keeps_previous(conn):
     assert result.race_prediction_error is not None
     assert dump(conn)["race_predictions"] == before
     assert [t for t, _ in errors(conn)] == [sync.RACE_TOOL]
+
+
+# ---- 진행 알림 (대시보드 진행 표시용, Task 8) ----
+
+
+def test_progress_reports_every_day_then_race_prediction(conn):
+    events: list[tuple[str, int, int]] = []
+    result = asyncio.run(sync.sync_all(RecordedClient(), conn, SNAP, progress=lambda *e: events.append(e)))
+
+    for m in result.metrics:
+        mine = [(d, t) for n, d, t in events if n == m.metric]
+        assert mine == [(i, m.days_requested) for i in range(m.days_requested + 1)]
+    assert events[-2:] == [(sync.RACE_TOOL, 0, 1), (sync.RACE_TOOL, 1, 1)]
+    assert [n for n, d, _ in events if d == 0] == [*sync.METRIC_TOOLS, sync.RACE_TOOL]
+
+
+class StopRendering(BaseException):
+    """Streamlit이 화면을 다시 그리려고 스크립트를 멈추는 것을 흉내 냅니다."""
+
+
+def test_progress_interrupt_leaves_metric_uncommitted_then_rerun(conn):
+    """진행 알림에서 멈추면 그 지표는 커밋 전이라 쓰지 않고, 다시 실행하면 같은 결과가 됩니다."""
+
+    def stop_mid_hrv(name, done, total):
+        if name == "hrv" and done == 10:
+            raise StopRendering()
+
+    with pytest.raises(StopRendering):
+        asyncio.run(sync.sync_all(RecordedClient(), conn, SNAP, progress=stop_mid_hrv))
+    assert cache.get_last_synced_date(conn, "hrv") is None
+    assert cache.get_observations(conn, "hrv") == []
+    assert cache.get_last_synced_date(conn, "vo2max") == SNAP
+
+    run(RecordedClient(), conn, SNAP)
+    assert sorted(dump(conn)["observations"]) == sorted(expected_rows(SNAP))

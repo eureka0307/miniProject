@@ -22,7 +22,7 @@ from langchain_core.tools import BaseTool
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
 from garmin_fitness import config
-from garmin_fitness.agent.prompts import system_prompt
+from garmin_fitness.agent.prompts import REPORT_REQUEST, system_prompt
 from garmin_fitness.sanitize import sanitize_content
 
 BLOCKED_TOOL_MESSAGE = "허용되지 않은 도구라 실행하지 않았습니다: {name}"
@@ -137,3 +137,8 @@ async def chat_turn(agent: Any, question: str) -> ChatTurn:
     result = await agent.ainvoke({"messages": [("user", question)]})
     messages = result["messages"]
     return ChatTurn(question=question, answer=text_of(messages[-1]), tools_called=tools_called(messages))
+
+
+async def make_report(agent: Any) -> ChatTurn:
+    """같은 에이전트에 고정 리포트 요청(REPORT_REQUEST)을 넣어 해석 리포트를 만듭니다."""
+    return await chat_turn(agent, REPORT_REQUEST)
