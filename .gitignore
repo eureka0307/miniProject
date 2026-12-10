@@ -1,0 +1,19 @@
+# 비밀 정보
+.env
+.env.*
+.garminconnect/
+
+# 로컬 캐시와 산출물
+data/
+*.sqlite
+*.sqlite3
+eval/out/
+
+# 도구 상태
+.ouroboros/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
