@@ -12,7 +12,7 @@
 6. 리포트를 eval/out/run_<n>.json에 저장 (git 제외)
 7. 19/20 이상이면 "EVAL PASS", 아니면 "EVAL FAIL". --check면 종료 코드도 0/1로 맞춥니다.
 
-재실행과 오류 판정 (사용자 확정, 2026-12-10, SERVICE.md 4장 '평가')
+재실행과 오류 판정 (사용자 확정, 2026-12-10, SPEC.md 4장 '평가')
 - 한 번 실행하면 끝입니다. 자동 재실행은 없고, 2회차는 사람이 `--run 2`로 직접 돌립니다.
 - 시간 초과: botocore 기본 시간 제한 예외(ReadTimeoutError, ConnectTimeoutError)만 해당합니다.
 - 그 밖의 실행 중 예외는 Bedrock 오류, grader가 형식 오류로 본 문항은 잘못된 문항입니다. 모두 오답입니다.

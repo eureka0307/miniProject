@@ -1,4 +1,4 @@
-"""평가 스냅샷을 실제 계정에서 1회 녹화합니다 (Task 9, SERVICE.md 4장 '평가').
+"""평가 스냅샷을 실제 계정에서 1회 녹화합니다 (Task 9, SPEC.md 4장 '평가').
 
 실행: .venv/Scripts/python eval/capture_snapshot.py [YYYY-MM-DD] [--dry-run]
   - 날짜를 안 주면 오늘이 녹화일(= 평가 중 snapshot_date)입니다.

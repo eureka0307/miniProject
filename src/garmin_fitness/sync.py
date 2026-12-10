@@ -25,7 +25,7 @@ from typing import Any, Callable, Protocol
 from garmin_fitness import cache, mcp_client, schemas
 from garmin_fitness.config import CACHE_PATH, snapshot_date, window_start
 
-# 지표 → 하루 값을 주는 도구 (SERVICE.md 4장 표)
+# 지표 → 하루 값을 주는 도구 (SPEC.md 4장 표)
 METRIC_TOOLS: dict[str, str] = {
     "vo2max": "get_vo2max_and_fitness",
     "hrv": "get_hrv_data",

@@ -1,4 +1,4 @@
-"""도구별 응답 스키마 검사와 하루 값 추출 (DESIGN.md 5장, SERVICE.md 4장).
+"""도구별 응답 스키마 검사와 하루 값 추출 (DESIGN.md 5장, SPEC.md 4장).
 
 - 검사는 동기화가 읽는 필드만 봅니다. 다른 필드는 무시합니다(vendor 응답이 커도 됨).
 - "기록이 없는 날"과 "모양이 틀린 응답"을 구분합니다.
@@ -81,7 +81,7 @@ class HeartRateResponse(_Model):
 
 # ---- get_daily_wellness ----
 BODY_BATTERY_LEVEL_KEY = "bodyBatteryLevel"
-BODY_BATTERY_LEVEL_INDEX = 2  # 설명자 목록이 없을 때의 기본 위치 (SERVICE.md 4장)
+BODY_BATTERY_LEVEL_INDEX = 2  # 설명자 목록이 없을 때의 기본 위치 (SPEC.md 4장)
 
 
 class _BBDescriptor(_Model):

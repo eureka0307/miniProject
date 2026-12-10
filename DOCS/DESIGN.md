@@ -1,7 +1,7 @@
 # Garmin 러닝 능력 분석 앱 설계
 
 > **개발을 시작하기 전에 [HANDOFF.md](HANDOFF.md)의 "반드시 지킬 것"을 먼저 읽습니다.**
-> 기준 문서: [SERVICE.md](SERVICE.md), [garmin-fitness.seed.yaml](garmin-fitness.seed.yaml) (Seed v1.3.1)
+> 기준 문서: [SPEC.md](SPEC.md), [garmin-fitness.seed.yaml](garmin-fitness.seed.yaml) (Seed v1.3.1)
 > 이 문서는 개발 단계의 출발점입니다. Seed의 제약과 수용 기준(AC1~AC8)을 어떤 모듈이 맡는지 정합니다. 내용이 Seed와 다르면 Seed가 우선합니다.
 
 ## 1. 전체 구조
@@ -41,7 +41,7 @@
 
 ```
 project/
-├── DOCS/                      SERVICE.md, DESIGN.md, garmin-fitness.seed.yaml
+├── DOCS/                      SERVICE.md, SPEC.md, DESIGN.md, garmin-fitness.seed.yaml
 ├── vendor/garmin-connect-mcp/ clone만 하고 수정하지 않음
 ├── src/garmin_fitness/
 │   ├── config.py              snapshot_date, 캐시 경로, allowed_tools, .env 로딩
@@ -93,7 +93,7 @@ project/
 CREATE TABLE observations (
   metric      TEXT NOT NULL,      -- vo2max | hrv | sleep | resting_hr | body_battery
   obs_date    TEXT NOT NULL,      -- YYYY-MM-DD
-  value       REAL NOT NULL,      -- SERVICE.md 4장의 하루 값 정의를 따른 값
+  value       REAL NOT NULL,      -- SPEC.md 4장의 하루 값 정의를 따른 값
   source_tool TEXT NOT NULL,
   PRIMARY KEY (metric, obs_date)  -- 같은 날을 다시 받으면 덮어씀 → 중복 불가
 );
@@ -224,7 +224,7 @@ run_eval.py --snapshot eval/snapshot --check
    8. 19/20 이상이면 "EVAL PASS", 아니면 "EVAL FAIL" 출력, 종료 코드도 같이 설정
 ```
 
-- **`grader.py`**: 입력은 (문항, 호출한 도구 이름 목록)입니다. 출력은 정답 여부입니다. SERVICE.md 4장의 채점 규칙을 그대로 구현합니다. 네트워크도 모델도 쓰지 않습니다.
+- **`grader.py`**: 입력은 (문항, 호출한 도구 이름 목록)입니다. 출력은 정답 여부입니다. SPEC.md 4장의 채점 규칙을 그대로 구현합니다. 네트워크도 모델도 쓰지 않습니다.
 - **AC6 테스트**: 손으로 만든 실행 기록(정답·오답·쓰기 도구·오류 경우)을 grader에 넣어 기대 판정과 비교합니다. 같은 기록을 두 번 넣어 결과가 같은지도 봅니다. eval_set.json의 유형 분포(10/8/2)도 확인합니다.
 - **스텁 정규화**
   - 날짜 인자는 YYYY-MM-DD로 맞춥니다.
@@ -246,17 +246,17 @@ run_eval.py --snapshot eval/snapshot --check
 
 ## 10. 개발 초기에 정할 것
 
-문서화 검토에서 개발 초기 결정으로 미룬 항목입니다. 해당 모듈을 만들기 전에 정하고, 정한 내용은 SERVICE.md에 적습니다.
+문서화 검토에서 개발 초기 결정으로 미룬 항목입니다. 해당 모듈을 만들기 전에 정하고, 정한 내용은 SPEC.md에 적습니다.
 
 | # | 항목 | 정할 시점 | 제안 기본값 |
 |---|---|---|---|
-| 4 | 날짜 기준 시간대, HRV 귀속일 | analytics 착수 전 | Garmin이 주는 기기 현지 날짜(calendarDate)를 그대로 씀. HRV는 일어난 날 기준 → **확정**(2026-12-10, SERVICE.md 4장 '날짜 기준') |
-| 5 | 대시보드 반올림과 AC3 비교 방식 | app.py 착수 전 | analytics_json 값을 화면 표시 자릿수로 반올림한 값과 비교 → **확정**(2026-12-10, SERVICE.md 4-2) |
-| 6 | AC7 재실행을 누가 하는지 | run_eval 착수 전 | `--check`는 1회만 실행. 재실행은 사람이 `--run 2`로 직접 → **확정**(2026-12-10, SERVICE.md 4장 '평가') |
-| 7 | 시간 초과와 잘못된 문항의 뜻 | run_eval 착수 전 | Bedrock SDK 기본 시간 제한에 걸린 예외만 시간 초과로 봄. 형식 오류 문항은 잘못된 문항 → **확정**(2026-12-10, SERVICE.md 4장 '평가') |
-| 8 | AC5가 약한 점을 감수할지 | agent 착수 전 | 감수함. 수치 충실도는 Judge(참고용)로 확인 → **확정**(2026-12-10, SERVICE.md 4-2) |
-| 10 | vendor 도구 이름과 필드명 | **개발 첫 작업** | vendor 저장소 확인 → `ALLOWED_TOOLS`, `schemas.py`, 하루 값 필드 확정 → **확정**(2026-12-10, SERVICE.md 4-1) |
-| — | 신원 필드 제거 목록 (§7) | 10번과 함께 | vendor 응답에서 이름·이메일·프로필 ID 계열 필드 → Task 7에서 확정 (SERVICE.md 4-1) |
+| 4 | 날짜 기준 시간대, HRV 귀속일 | analytics 착수 전 | Garmin이 주는 기기 현지 날짜(calendarDate)를 그대로 씀. HRV는 일어난 날 기준 → **확정**(2026-12-10, SPEC.md 4장 '날짜 기준') |
+| 5 | 대시보드 반올림과 AC3 비교 방식 | app.py 착수 전 | analytics_json 값을 화면 표시 자릿수로 반올림한 값과 비교 → **확정**(2026-12-10, SPEC.md 4-2) |
+| 6 | AC7 재실행을 누가 하는지 | run_eval 착수 전 | `--check`는 1회만 실행. 재실행은 사람이 `--run 2`로 직접 → **확정**(2026-12-10, SPEC.md 4장 '평가') |
+| 7 | 시간 초과와 잘못된 문항의 뜻 | run_eval 착수 전 | Bedrock SDK 기본 시간 제한에 걸린 예외만 시간 초과로 봄. 형식 오류 문항은 잘못된 문항 → **확정**(2026-12-10, SPEC.md 4장 '평가') |
+| 8 | AC5가 약한 점을 감수할지 | agent 착수 전 | 감수함. 수치 충실도는 Judge(참고용)로 확인 → **확정**(2026-12-10, SPEC.md 4-2) |
+| 10 | vendor 도구 이름과 필드명 | **개발 첫 작업** | vendor 저장소 확인 → `ALLOWED_TOOLS`, `schemas.py`, 하루 값 필드 확정 → **확정**(2026-12-10, SPEC.md 4-1) |
+| — | 신원 필드 제거 목록 (§7) | 10번과 함께 | vendor 응답에서 이름·이메일·프로필 ID 계열 필드 → Task 7에서 확정 (SPEC.md 4-1) |
 
 ## 11. 개발 순서 (제안)
 

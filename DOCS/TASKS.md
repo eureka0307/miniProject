@@ -1,9 +1,9 @@
 # 작업 분할 계획: Garmin 러닝 능력 분석 앱 (10개 Task, 12시간)
 
-> 기준 문서: [SERVICE.md](SERVICE.md), [DESIGN.md](DESIGN.md), [HANDOFF.md](HANDOFF.md), [garmin-fitness.seed.yaml](garmin-fitness.seed.yaml) (Seed v1.3.1)
+> 기준 문서: [SPEC.md](SPEC.md), [DESIGN.md](DESIGN.md), [HANDOFF.md](HANDOFF.md), [garmin-fitness.seed.yaml](garmin-fitness.seed.yaml) (Seed v1.3.1)
 
 ## 배경
-- SERVICE.md(Seed v1.3.1)의 AC1~AC8을 14시간 안에 끝내야 합니다. 2시간은 여유로 두고 12시간 기준으로 잡았습니다.
+- SPEC.md(Seed v1.3.1)의 AC1~AC8을 14시간 안에 끝내야 합니다. 2시간은 여유로 두고 12시간 기준으로 잡았습니다.
 - 작업 크기와 확인 방법
   - 작업은 10개이고, 각 30~60분 크기입니다.
   - 작업마다 "다 됐는지 확인하는 방법"을 한 줄씩 붙였습니다.
@@ -51,4 +51,4 @@
   - Bedrock 접속 불가(Task 4)도 같습니다.
 
 ## 전체 완료 기준
-- 8개 pytest 명령과 `run_eval --check`가 모두 통과하면 완료입니다(SERVICE.md 3-1 종료 조건).
+- 8개 pytest 명령과 `run_eval --check`가 모두 통과하면 완료입니다(SPEC.md 3-1 종료 조건).

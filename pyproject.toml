@@ -17,6 +17,9 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest"]
+eval = [
+    "ragas>=0.4.4",
+]
 
 [build-system]
 requires = ["hatchling"]

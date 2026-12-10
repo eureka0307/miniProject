@@ -28,7 +28,7 @@ def day_in_week(k: int, offset: int = 0) -> date:
     return SNAP - timedelta(days=7 * (11 - k) + offset)
 
 
-# ---- VDOT 50 검산 (SERVICE.md 4장, ±0.5초) ----
+# ---- VDOT 50 검산 (SPEC.md 4장, ±0.5초) ----
 
 VDOT50 = {
     "5k": 19 * 60 + 56.0,

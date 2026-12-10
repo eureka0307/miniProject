@@ -1,4 +1,4 @@
-"""도구 응답을 모델에 넘기기 전에 신원 정보를 지웁니다 (DESIGN.md 7장, SERVICE.md 4-1).
+"""도구 응답을 모델에 넘기기 전에 신원 정보를 지웁니다 (DESIGN.md 7장, SPEC.md 4-1).
 
 - 지우는 키 (`IDENTITY_KEYS`, 이름이 정확히 같은 키를 깊이와 상관없이 지움)
   - vendor `strip_pii`의 키 전부. vendor 도구 중 일부만 `strip_pii`를 부르므로 앱에서도 한 번 더 지웁니다.

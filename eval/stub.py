@@ -1,4 +1,4 @@
-"""스냅샷 기반 가짜 MCP 도구 (Task 10, SERVICE.md 4장 '스냅샷 스텁 매칭').
+"""스냅샷 기반 가짜 MCP 도구 (Task 10, SPEC.md 4장 '스냅샷 스텁 매칭').
 
 평가 중에는 vendor 대신 이 스텁이 도구가 됩니다. 네트워크를 쓰지 않습니다.
 
@@ -27,7 +27,7 @@ NOT_RECORDED = "not recorded: 스냅샷에 녹화되지 않은 호출입니다 (
 
 @dataclass
 class StubCall:
-    """평가 중 에이전트의 도구 호출 하나 (SERVICE.md 데이터 모델 `stub_call`)."""
+    """평가 중 에이전트의 도구 호출 하나 (SPEC.md 데이터 모델 `stub_call`)."""
 
     tool: str
     args: dict

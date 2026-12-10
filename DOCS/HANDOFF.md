@@ -3,7 +3,7 @@
 > 개발 세션을 시작할 때 이 파일을 먼저 읽습니다. 세션이 길어지면 "반드시 지킬 것"을 다시 확인합니다.
 
 DOCS/ 폴더의 문서 3개를 읽고 개발을 진행합니다.
-- 우선순위: [garmin-fitness.seed.yaml](garmin-fitness.seed.yaml) > [DESIGN.md](DESIGN.md) > [SERVICE.md](SERVICE.md)
+- 우선순위: [garmin-fitness.seed.yaml](garmin-fitness.seed.yaml) > [DESIGN.md](DESIGN.md) > [SPEC.md](SPEC.md)
 - 진행 순서: DESIGN.md 11장 순서대로 진행합니다. 1단계는 vendor 저장소에서 도구 이름과 필드명을 확인하는 것입니다.
 - DESIGN.md 10장의 미정 항목은 해당 모듈을 만들기 전에 사용자에게 확인받습니다.
 

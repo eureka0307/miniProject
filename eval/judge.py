@@ -1,4 +1,4 @@
-"""LLM Judge (Task 10, SERVICE.md 4장 'LLM Judge'). 참고용이며 `EVAL PASS`에 영향을 주지 않습니다.
+"""LLM Judge (Task 10, SPEC.md 4장 'LLM Judge'). 참고용이며 `EVAL PASS`에 영향을 주지 않습니다.
 
 - 모델: 에이전트와 같은 Bedrock Claude, temperature 0
 - 루브릭: `eval/rubric.md` 원문을 그대로 프롬프트에 넣습니다(4개 항목, 1~5점, 앵커 포함).
