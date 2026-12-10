@@ -1,6 +1,6 @@
 """지표별 분석과 analytics_json 조립.
 
-Task 3 범위: 상태 판정, current, change_12w, slope_per_week, projection_4w, VDOT 추정 기록.
+상태 판정, current, change_12w, slope_per_week, projection_4w, VDOT 추정 기록.
 수치는 반올림하지 않습니다(AC2가 1e-6 이내 일치를 요구). 화면 표시 반올림은 Task 8에서 정합니다.
 Garmin 레이스 예측 비교값(garmin_race_predictions_reference)은 캐시에 저장된 최신 1건을
 그대로 시간 문자열로 바꿔 넣습니다(Task 5). 비교용이며 VDOT 추정과 섞지 않습니다.
