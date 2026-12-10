@@ -164,3 +164,68 @@ def test_grading_is_deterministic_and_does_not_mutate_input():
         grader.grade_run(copy.deepcopy(items), copy.deepcopy(records)),
         ensure_ascii=False, sort_keys=True,
     )
+
+
+# ---- 스냅샷 스텁 (Task 10, 오프라인) ----
+
+import asyncio  # noqa: E402
+from datetime import date  # noqa: E402
+
+import run_eval  # noqa: E402
+import stub as stub_mod  # noqa: E402
+
+SNAPSHOT = PROJECT / "eval" / "snapshot"
+
+
+def _invoke(tool, args):
+    call = {"type": "tool_call", "id": "c1", "name": tool.name, "args": args}
+    return asyncio.run(tool.ainvoke(call))
+
+
+def test_stub_exposes_exactly_the_allowed_read_tools():
+    names = {t.name for t in stub_mod.SnapshotStub(SNAPSHOT).tools()}
+    assert names == set(config.ALLOWED_TOOLS)
+    assert not names & config.WRITE_TOOLS
+
+
+def test_stub_matches_normalized_keys_and_ignores_list_length_args():
+    s = stub_mod.SnapshotStub(SNAPSHOT)
+    tools = {t.name: t for t in s.tools()}
+    day = run_eval.read_snapshot_date(SNAPSHOT)
+    prev = date.fromordinal(day.toordinal() - 1)
+    msg = _invoke(tools["get_sleep_data"], {"date": prev.strftime("%Y/%m/%d")})
+    assert msg.status == "success"
+    msg = _invoke(tools["get_recent_activities"], {"count": 1, "limit": 5})
+    assert msg.status == "success"
+    assert all(c["matched"] for c in s.take_calls())
+    assert s.calls == []
+
+
+def test_stub_miss_returns_not_recorded_and_is_logged():
+    s = stub_mod.SnapshotStub(SNAPSHOT)
+    tools = {t.name: t for t in s.tools()}
+    msg = _invoke(tools["get_sleep_data"], {"date": "2001-01-01"})
+    assert msg.status == "error"
+    assert "not recorded" in str(msg.content)
+    [missed] = s.missing()
+    assert missed.key == 'get_sleep_data|{"date":"2001-01-01"}'
+
+
+def test_snapshot_analytics_uses_app_pipeline_and_is_deterministic():
+    day = run_eval.read_snapshot_date(SNAPSHOT)
+    first = asyncio.run(run_eval.snapshot_analytics(SNAPSHOT, day))
+    assert first["snapshot_date"] == day.isoformat()
+    assert set(first["metrics"]) == {"vo2max", "hrv", "sleep", "resting_hr", "body_battery"}
+    assert asyncio.run(run_eval.snapshot_analytics(SNAPSHOT, day)) == first
+
+
+def test_timeout_classification_only_for_sdk_timeouts():
+    from botocore.exceptions import ReadTimeoutError
+    assert run_eval.classify_error(ReadTimeoutError(endpoint_url="x")).startswith("시간 초과")
+    assert run_eval.classify_error(TimeoutError()).startswith("Bedrock 오류")
+
+
+def test_malformed_item_is_not_run_and_counts_as_wrong():
+    record = asyncio.run(run_eval.run_item(None, stub_mod.SnapshotStub(SNAPSHOT), {"question": ""}))
+    assert record["error"].startswith("잘못된 문항")
+    assert not grader.grade_item({"question": ""}, record["tools_called"], record["error"])["correct"]

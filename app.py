@@ -351,10 +351,7 @@ def show_chat(deps: Deps, analytics: dict) -> None:
     turns: list[graph.ChatTurn] = st.session_state.setdefault("turns", [])
     for t in turns:
         st.chat_message("user").write(t.question)
-        with st.chat_message("assistant"):
-            st.write(t.answer)
-            if t.tools_called:
-                st.caption("호출한 도구: " + ", ".join(t.tools_called))
+        st.chat_message("assistant").write(t.answer)
 
     question = st.chat_input("예: 내 5K 추정 기록은?")
     if question:

@@ -402,3 +402,16 @@ def test_chat_box_answers_with_injected_agent(tmp_path):
     assert ("user", "내 5K 추정 기록은?") in msgs
     assert ("assistant", CHAT_ANSWER) in msgs
     assert len(deps.agent_analytics) == 2  # 리포트 1번 + 채팅 1번
+
+
+def test_chat_does_not_show_called_tools(tmp_path):
+    at, deps, a = start(tmp_path)
+    at.session_state["turns"] = [
+        graph.ChatTurn("최근 러닝 5개", "최근 러닝입니다.", ["get_recent_activities"])
+    ]
+    at.run()
+    assert not at.exception, at.exception
+    assert any(c.name == "assistant" for c in at.chat_message)
+    shown = " ".join(texts(at.caption) + [md.value for md in at.markdown])
+    assert "get_recent_activities" not in shown
+    assert "호출한 도구" not in shown
