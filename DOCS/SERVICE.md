@@ -189,9 +189,18 @@
     - **검사 실패로 보는 경우**(그 지표 전체를 쓰지 않음): 응답이 객체가 아님, 숫자 자리에 문자열·불리언, 날짜가 `YYYY-MM-DD`가 아님, Body Battery 설명자 목록에 `bodyBatteryLevel`이 없음. 도구가 오류를 돌려준 경우도 같게 처리합니다.
     - `sync_errors`에는 도구 이름과 "날짜 + 필드 경로 + 오류 종류"만 남기고 응답 값은 남기지 않습니다.
   - 레이스 예측은 동기화할 때마다 `calendarDate`와 4개 기록(초)만 기준일 날짜로 1건 저장합니다. analytics_json의 `garmin_race_predictions_reference`에는 저장 날짜(`captured_date`)와 VDOT 추정과 같은 형식의 시간 문자열이 들어갑니다.
-- 신원 필드
-  - vendor의 `strip_pii`가 이미 `userProfilePK`, `displayName`, `ownerId`, 좌표 등을 지웁니다.
-  - 앱이 추가로 지울 후보: `deviceId`, `dailySleepDTO.id`. Task 7에서 확정합니다.
+- 신원 필드 (`sanitize.py`, Task 7에서 확정, 2026-12-10)
+  - vendor의 `strip_pii`가 이미 `userProfilePK`, `displayName`, `ownerId`, 좌표 등을 지웁니다. 그런데 vendor 도구 중 일부만 `strip_pii`를 부르므로, 앱이 모델에 넘기기 전에 같은 키를 한 번 더 지웁니다.
+  - 앱이 더 지우는 키: `deviceId`(기기 고유 번호), `email`, `emailAddress`, `userName`, `username`. 키 이름이 정확히 같으면 깊이와 상관없이 지웁니다.
+  - 남기는 것
+    - `dailySleepDTO.id`: 수면 기록 번호라 신원 정보가 아닙니다. 91일 녹화에서도 모두 null이었습니다.
+    - `activityId`: 활동 상세를 이어서 조회할 때 필요합니다.
+  - 문자열 값 안의 이메일 주소와, 환경 변수에 있는 비밀값(`GARMIN_EMAIL`, `GARMIN_PASSWORD`, AWS 자격 증명)은 `***`로 가립니다.
+  - MCP 어댑터가 응답에 붙이는 구조화 원문(`artifact`)은 버립니다.
+- 에이전트 도구 가드와 로그 (Task 7, 2026-12-10)
+  - 실행 단계 가드: `ToolGuardMiddleware`가 도구를 실행하기 직전에 두 이름을 확인합니다. 하나는 모델이 요청한 도구 이름이고, 다른 하나는 실제로 실행될 도구의 이름입니다. 둘 중 하나라도 `ALLOWED_TOOLS`에 없으면 실행하지 않고 오류 ToolMessage를 돌려줍니다.
+  - 응답 정리도 같은 미들웨어가 합니다.
+  - 로그: `logging_setup.setup_logging()`이 루트 로거에 마스킹 필터와 포매터를 붙이고, `app.py`가 시작할 때 이를 부릅니다. 비밀 환경 변수의 값과 비밀값 모양(이메일, AWS 키 ID, `password=`·`token:` 뒤의 값, `Bearer` 토큰)을 가립니다. 예외 traceback도 가립니다.
 
 ## 5. 가정 사항
 - 동기화 테스트용 녹화 응답은 `tests/fixtures/mcp_responses`에, 평가 스냅샷은 `eval/snapshot`에 둡니다.

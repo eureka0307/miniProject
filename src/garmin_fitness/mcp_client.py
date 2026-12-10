@@ -2,7 +2,7 @@
 
 - 도구 목록은 `ALLOWED_TOOLS`로 거른 것만 돌려줍니다.
 - `call_tool`도 목록에 없는 도구 이름이면 서버에 보내기 전에 막습니다.
-  (등록 단계와 실행 단계 이중 가드는 Task 7에서 에이전트 쪽까지 넓힙니다.)
+  (에이전트 쪽 이중 가드는 `agent/graph.py`의 `filter_tools`와 `ToolGuardMiddleware`가 맡습니다.)
 - 도구 응답 원문은 로그로 남기지 않습니다.
 """
 

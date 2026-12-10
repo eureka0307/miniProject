@@ -12,6 +12,7 @@ import json
 import streamlit as st
 
 from garmin_fitness import cache, config
+from garmin_fitness.logging_setup import setup_logging
 from garmin_fitness.agent import graph
 from garmin_fitness.analytics import analyze
 
@@ -64,6 +65,7 @@ def show_current(analytics: dict) -> None:
 
 
 def main() -> None:
+    setup_logging()
     st.set_page_config(page_title="Garmin 러닝 능력 분석", layout="wide")
     st.title("Garmin 러닝 능력 분석")
 
