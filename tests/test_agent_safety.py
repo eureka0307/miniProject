@@ -164,6 +164,18 @@ def test_tool_response_reaches_model_without_identity_fields():
         assert leaked not in seen
 
 
+def test_tool_response_reaches_model_enriched_and_without_identity_fields():
+    """보강(enrich)과 신원 정리(sanitize)가 함께 적용됩니다."""
+    response = [{"typeId": 6, "value": 14851.1728515625, "ownerDisplayName": "runner-kim"}]
+    model = scripted([("get_personal_records", {})], "끝")
+    result = run(graph.build_agent(ANALYTICS, vendor_tools([], {"get_personal_records": response}), model=model))
+
+    (msg,) = tool_messages(result)
+    seen = model.seen_text()
+    assert "풀 마라톤" in seen and "4:07:31.2" in seen
+    assert "runner-kim" not in seen and "runner-kim" not in str(msg.content)
+
+
 # ── 동기화 쪽: GarminMCP ─────────────────────────────────────────────────────
 
 

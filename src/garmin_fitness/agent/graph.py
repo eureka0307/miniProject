@@ -23,6 +23,7 @@ from langchain_mcp_adapters.client import MultiServerMCPClient
 
 from garmin_fitness import config
 from garmin_fitness.agent.prompts import REPORT_REQUEST, system_prompt
+from garmin_fitness.enrich import enrich_content
 from garmin_fitness.sanitize import sanitize_content
 
 BLOCKED_TOOL_MESSAGE = "허용되지 않은 도구라 실행하지 않았습니다: {name}"
@@ -79,9 +80,10 @@ def blocked_message(request: ToolCallRequest) -> ToolMessage:
 
 
 def sanitized(result: Any) -> Any:
-    """ToolMessage면 content의 신원 필드를 지우고 artifact(구조화 원문)는 버립니다."""
+    """ToolMessage면 content를 보강하고(enrich.py) 신원 필드를 지우며, artifact(구조화 원문)는 버립니다."""
     if isinstance(result, ToolMessage):
-        return result.model_copy(update={"content": sanitize_content(result.content), "artifact": None})
+        content = enrich_content(result.name or "", result.content)
+        return result.model_copy(update={"content": sanitize_content(content), "artifact": None})
     return result
 
 

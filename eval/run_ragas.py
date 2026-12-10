@@ -41,6 +41,7 @@ import judge  # noqa: E402
 import run_eval  # noqa: E402
 from garmin_fitness import config  # noqa: E402
 from garmin_fitness.agent.graph import make_model  # noqa: E402
+from garmin_fitness.enrich import enrich_content  # noqa: E402
 from garmin_fitness.sanitize import sanitize_content  # noqa: E402
 from stub import NOT_RECORDED  # noqa: E402
 
@@ -82,7 +83,8 @@ def contexts_for(result: dict, analytics: dict, calls: dict) -> list[str]:
         if call.get("matched") and recorded is not None:
             response = recorded["response"] if isinstance(recorded, dict) and "response" in recorded else recorded
             body = json.dumps(response, ensure_ascii=False, separators=(",", ":"))
-            text = judge._text(sanitize_content(body))
+            # 에이전트가 받은 것과 같게: 보강(enrich) → 신원 정리(sanitize)
+            text = judge._text(sanitize_content(enrich_content(call["tool"], body)))
         else:
             text = NOT_RECORDED.format(key=call["key"])
         contexts.append(f"{call['tool']} 응답: {clip(text)}")
