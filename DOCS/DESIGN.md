@@ -250,12 +250,12 @@ run_eval.py --snapshot eval/snapshot --check
 
 | # | 항목 | 정할 시점 | 제안 기본값 |
 |---|---|---|---|
-| 4 | 날짜 기준 시간대, HRV 귀속일 | analytics 착수 전 | Garmin이 주는 기기 현지 날짜(calendarDate)를 그대로 씀. HRV는 일어난 날 기준 |
+| 4 | 날짜 기준 시간대, HRV 귀속일 | analytics 착수 전 | Garmin이 주는 기기 현지 날짜(calendarDate)를 그대로 씀. HRV는 일어난 날 기준 → **확정**(2026-12-10, SERVICE.md 4장 '날짜 기준') |
 | 5 | 대시보드 반올림과 AC3 비교 방식 | app.py 착수 전 | analytics_json 값을 화면 표시 자릿수로 반올림한 값과 비교 → **확정**(2026-12-10, SERVICE.md 4-2) |
 | 6 | AC7 재실행을 누가 하는지 | run_eval 착수 전 | `--check`는 1회만 실행. 재실행은 사람이 `--run 2`로 직접 → **확정**(2026-12-10, SERVICE.md 4장 '평가') |
 | 7 | 시간 초과와 잘못된 문항의 뜻 | run_eval 착수 전 | Bedrock SDK 기본 시간 제한에 걸린 예외만 시간 초과로 봄. 형식 오류 문항은 잘못된 문항 → **확정**(2026-12-10, SERVICE.md 4장 '평가') |
 | 8 | AC5가 약한 점을 감수할지 | agent 착수 전 | 감수함. 수치 충실도는 Judge(참고용)로 확인 → **확정**(2026-12-10, SERVICE.md 4-2) |
-| 10 | vendor 도구 이름과 필드명 | **개발 첫 작업** | vendor 저장소 확인 → `ALLOWED_TOOLS`, `schemas.py`, 하루 값 필드 확정 |
+| 10 | vendor 도구 이름과 필드명 | **개발 첫 작업** | vendor 저장소 확인 → `ALLOWED_TOOLS`, `schemas.py`, 하루 값 필드 확정 → **확정**(2026-12-10, SERVICE.md 4-1) |
 | — | 신원 필드 제거 목록 (§7) | 10번과 함께 | vendor 응답에서 이름·이메일·프로필 ID 계열 필드 → Task 7에서 확정 (SERVICE.md 4-1) |
 
 ## 11. 개발 순서 (제안)

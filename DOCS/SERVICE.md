@@ -1,4 +1,4 @@
-# # MiniPjt 서비스 기획
+# MiniPjt 서비스 기획
 
 > 이 문서는 [garmin-fitness.seed.yaml](garmin-fitness.seed.yaml)(공식 Seed `seed_ab78117e2b96` v1.3.1)의 내용을 기준으로 작성했습니다.
 > Seed는 Ouroboros 인터뷰(모호도 0.116)로 생성했고, 다듬기 3회를 거쳤습니다. 마지막 QA 참고 점수는 0.80입니다(기준 0.90). v1.3.1에는 문서화 단계 검토 결과 3건(오래된 데이터 판단 기준, VDOT 허용 오차, 지표 상태 규칙)을 반영했습니다.
