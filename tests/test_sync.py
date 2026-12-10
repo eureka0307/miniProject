@@ -389,3 +389,27 @@ def test_progress_interrupt_leaves_metric_uncommitted_then_rerun(conn):
 
     run(RecordedClient(), conn, SNAP)
     assert sorted(dump(conn)["observations"]) == sorted(expected_rows(SNAP))
+
+
+# ---- MCP 결과 파싱 (Task 9에서 발견: 목록 도구가 첫 항목만 남던 문제) ----
+
+def _mcp_result(texts, structured=None):
+    from types import SimpleNamespace
+    blocks = [SimpleNamespace(type="text", text=t) for t in texts]
+    return SimpleNamespace(isError=False, content=blocks, structuredContent=structured)
+
+
+def test_parse_result_keeps_whole_list_for_list_tools():
+    items = [{"activity_id": 1}, {"activity_id": 2}]
+    result = _mcp_result([json.dumps(i) for i in items], {"result": items})
+    assert mcp_client.parse_result(result) == items
+
+
+def test_parse_result_empty_list_is_empty_list_not_none():
+    assert mcp_client.parse_result(_mcp_result([], {"result": []})) == []
+
+
+def test_parse_result_dict_tool_unchanged():
+    body = {"hrvSummary": {"calendarDate": "2026-12-09", "lastNightAvg": 40}}
+    assert mcp_client.parse_result(_mcp_result([json.dumps(body)], body)) == body
+    assert mcp_client.parse_result(_mcp_result([json.dumps(body)])) == body

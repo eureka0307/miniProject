@@ -1,0 +1,366 @@
+[
+ {
+  "description": "Get running activities within a date range.\n\nArgs:\n    start_date: Start date (YYYY-MM-DD)\n    end_date: End date (YYYY-MM-DD)\n",
+  "inputSchema": {
+   "properties": {
+    "end_date": {
+     "title": "End Date",
+     "type": "string"
+    },
+    "start_date": {
+     "title": "Start Date",
+     "type": "string"
+    }
+   },
+   "required": [
+    "start_date",
+    "end_date"
+   ],
+   "title": "get_activities_by_dateArguments",
+   "type": "object"
+  },
+  "name": "get_activities_by_date"
+ },
+ {
+  "description": "Get full details of a specific running activity including\npace, heart rate, cadence, elevation, training effect, and more.\n\nArgs:\n    activity_id: The Garmin activity ID\n",
+  "inputSchema": {
+   "properties": {
+    "activity_id": {
+     "title": "Activity Id",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "activity_id"
+   ],
+   "title": "get_activity_detailArguments",
+   "type": "object"
+  },
+  "name": "get_activity_detail"
+ },
+ {
+  "description": "Get heart rate zone distribution for a specific activity.\nShows time spent in each HR zone. Essential for 80/20 training\nanalysis and intensity distribution monitoring.\n\nArgs:\n    activity_id: The Garmin activity ID\n",
+  "inputSchema": {
+   "properties": {
+    "activity_id": {
+     "title": "Activity Id",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "activity_id"
+   ],
+   "title": "get_activity_hr_zonesArguments",
+   "type": "object"
+  },
+  "name": "get_activity_hr_zones"
+ },
+ {
+  "description": "Get split data (per km/mile) for a running activity.\nUseful for analyzing pacing strategy (positive/negative splits).\n\nArgs:\n    activity_id: The Garmin activity ID\n",
+  "inputSchema": {
+   "properties": {
+    "activity_id": {
+     "title": "Activity Id",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "activity_id"
+   ],
+   "title": "get_activity_splitsArguments",
+   "type": "object"
+  },
+  "name": "get_activity_splits"
+ },
+ {
+  "description": "Get ClimbPro and terrain-typed splits for a running activity.\nReturns climb segments with grade, difficulty rating, elevation data,\nand grade-adjusted pace. Essential for trail running analysis.\n\nEach split includes:\n- type: CLIMB_PRO_CYCLING_CLIMB or CLIMB_PRO_CYCLING_CLIMB_SECTION\n- climbProDifficulty: DESCENT, LOW, MODERATE, STEEP, STEEPER, STEEPEST,\n  or cycling-style categories (FOURTH_CATEGORY to HC)\n- averageGrade, maxGrade: slope percentage\n- avgGradeAdjustedSpeed: grade-adjusted speed (m/s)\n- elevationGain, elevationLoss, startElevation\n\nArgs:\n    activity_id: The Garmin activity ID\n",
+  "inputSchema": {
+   "properties": {
+    "activity_id": {
+     "title": "Activity Id",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "activity_id"
+   ],
+   "title": "get_activity_typed_splitsArguments",
+   "type": "object"
+  },
+  "name": "get_activity_typed_splits"
+ },
+ {
+  "description": "Get weather conditions during a running activity.\nReturns temperature, humidity, wind, and weather description.\nUseful for trail running analysis where weather impacts performance.\n\nArgs:\n    activity_id: The Garmin activity ID\n",
+  "inputSchema": {
+   "properties": {
+    "activity_id": {
+     "title": "Activity Id",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "activity_id"
+   ],
+   "title": "get_activity_weatherArguments",
+   "type": "object"
+  },
+  "name": "get_activity_weather"
+ },
+ {
+  "description": "Get comprehensive daily wellness data: stress level, Body Battery,\nSpO2 (blood oxygen), and respiration rate. Helps assess recovery\nand readiness for training.\n\nArgs:\n    date: Date (YYYY-MM-DD), defaults to today\n",
+  "inputSchema": {
+   "properties": {
+    "date": {
+     "default": "",
+     "title": "Date",
+     "type": "string"
+    }
+   },
+   "title": "get_daily_wellnessArguments",
+   "type": "object"
+  },
+  "name": "get_daily_wellness"
+ },
+ {
+  "description": "Get fitness goals and their progress.\n\nArgs:\n    status: Goal status filter - \"active\", \"completed\", or \"all\" (default: \"active\")\n",
+  "inputSchema": {
+   "properties": {
+    "status": {
+     "default": "active",
+     "title": "Status",
+     "type": "string"
+    }
+   },
+   "title": "get_goalsArguments",
+   "type": "object"
+  },
+  "name": "get_goals"
+ },
+ {
+  "description": "Get daily heart rate data including resting HR, max HR, and average HR.\nUseful for tracking fitness trends and recovery.\n\nArgs:\n    date: Date (YYYY-MM-DD), defaults to today\n",
+  "inputSchema": {
+   "properties": {
+    "date": {
+     "default": "",
+     "title": "Date",
+     "type": "string"
+    }
+   },
+   "title": "get_heart_rate_dataArguments",
+   "type": "object"
+  },
+  "name": "get_heart_rate_data"
+ },
+ {
+  "description": "Get Heart Rate Variability (HRV) data. Higher HRV indicates\nbetter recovery status. Important for training load management.\n\nArgs:\n    date: Date (YYYY-MM-DD), defaults to today\n",
+  "inputSchema": {
+   "properties": {
+    "date": {
+     "default": "",
+     "title": "Date",
+     "type": "string"
+    }
+   },
+   "title": "get_hrv_dataArguments",
+   "type": "object"
+  },
+  "name": "get_hrv_data"
+ },
+ {
+  "description": "Get lactate threshold data. Critical for Norwegian double threshold\ntraining and zone-based training methods.\n\nArgs:\n    start_date: Start date (YYYY-MM-DD), optional\n    end_date: End date (YYYY-MM-DD), optional\n",
+  "inputSchema": {
+   "properties": {
+    "end_date": {
+     "default": "",
+     "title": "End Date",
+     "type": "string"
+    },
+    "start_date": {
+     "default": "",
+     "title": "Start Date",
+     "type": "string"
+    }
+   },
+   "title": "get_lactate_thresholdArguments",
+   "type": "object"
+  },
+  "name": "get_lactate_threshold"
+ },
+ {
+  "description": "Get monthly running summary with total distance, runs, avg pace,\nweekly breakdown, and comparison with previous month.\n\nArgs:\n    year: Year (e.g. 2025), defaults to current year\n    month: Month (1-12), defaults to current month\n",
+  "inputSchema": {
+   "properties": {
+    "month": {
+     "default": 0,
+     "title": "Month",
+     "type": "integer"
+    },
+    "year": {
+     "default": 0,
+     "title": "Year",
+     "type": "integer"
+    }
+   },
+   "title": "get_monthly_running_summaryArguments",
+   "type": "object"
+  },
+  "name": "get_monthly_running_summary"
+ },
+ {
+  "description": "Get all personal records (PRs) including best times for\nvarious distances (1K, 1 mile, 5K, 10K, half marathon, marathon).\nEssential for Jack Daniels VDOT calculation.\n",
+  "inputSchema": {
+   "properties": {},
+   "title": "get_personal_recordsArguments",
+   "type": "object"
+  },
+  "name": "get_personal_records"
+ },
+ {
+  "description": "Get predicted race times for 5K, 10K, half marathon, and marathon\nbased on current fitness level.\n",
+  "inputSchema": {
+   "properties": {},
+   "title": "get_race_predictionsArguments",
+   "type": "object"
+  },
+  "name": "get_race_predictions"
+ },
+ {
+  "description": "Get recent running activities. Returns a list of running activities\nwith key metrics like distance, pace, heart rate, cadence, and elevation.\n\nArgs:\n    count: Number of activities to return (default: 20, max: 100)\n",
+  "inputSchema": {
+   "properties": {
+    "count": {
+     "default": 20,
+     "title": "Count",
+     "type": "integer"
+    }
+   },
+   "title": "get_recent_activitiesArguments",
+   "type": "object"
+  },
+  "name": "get_recent_activities"
+ },
+ {
+  "description": "Get running gear (shoes) list with cumulative distance and activity count.\nUseful for tracking shoe mileage and knowing when to replace shoes\n(typically every 500-800 km).\n",
+  "inputSchema": {
+   "properties": {},
+   "title": "get_running_gearArguments",
+   "type": "object"
+  },
+  "name": "get_running_gear"
+ },
+ {
+  "description": "Get sleep data including duration, sleep stages (deep, light, REM),\nand sleep score. Sleep quality impacts training readiness.\n\nArgs:\n    date: Date (YYYY-MM-DD), defaults to today\n",
+  "inputSchema": {
+   "properties": {
+    "date": {
+     "default": "",
+     "title": "Date",
+     "type": "string"
+    }
+   },
+   "title": "get_sleep_dataArguments",
+   "type": "object"
+  },
+  "name": "get_sleep_data"
+ },
+ {
+  "description": "Get training readiness score indicating how prepared you are\nfor training today. Considers sleep, recovery, training load, and HRV.\n\nArgs:\n    date: Date (YYYY-MM-DD), defaults to today\n",
+  "inputSchema": {
+   "properties": {
+    "date": {
+     "default": "",
+     "title": "Date",
+     "type": "string"
+    }
+   },
+   "title": "get_training_readinessArguments",
+   "type": "object"
+  },
+  "name": "get_training_readiness"
+ },
+ {
+  "description": "Get current training status (Productive, Maintaining, Overreaching,\nDetraining, Recovery, Peaking, Unproductive).\n\nArgs:\n    date: Date (YYYY-MM-DD), defaults to today\n",
+  "inputSchema": {
+   "properties": {
+    "date": {
+     "default": "",
+     "title": "Date",
+     "type": "string"
+    }
+   },
+   "title": "get_training_statusArguments",
+   "type": "object"
+  },
+  "name": "get_training_status"
+ },
+ {
+  "description": "Get VO2max estimate and fitness age data. Essential for\nJack Daniels VDOT calculation and training pace zones.\n\nArgs:\n    date: Date (YYYY-MM-DD), defaults to today\n",
+  "inputSchema": {
+   "properties": {
+    "date": {
+     "default": "",
+     "title": "Date",
+     "type": "string"
+    }
+   },
+   "title": "get_vo2max_and_fitnessArguments",
+   "type": "object"
+  },
+  "name": "get_vo2max_and_fitness"
+ },
+ {
+  "description": "Get weekly running summary with total distance, runs, avg pace,\nelevation, heart rate, and longest run info.\n\nArgs:\n    end_date: End date (YYYY-MM-DD), defaults to today\n    weeks: Number of weeks to include (default: 1, max: 12)\n",
+  "inputSchema": {
+   "properties": {
+    "end_date": {
+     "default": "",
+     "title": "End Date",
+     "type": "string"
+    },
+    "weeks": {
+     "default": 1,
+     "title": "Weeks",
+     "type": "integer"
+    }
+   },
+   "title": "get_weekly_running_summaryArguments",
+   "type": "object"
+  },
+  "name": "get_weekly_running_summary"
+ },
+ {
+  "description": "Get weekly wellness trends: daily stress, Body Battery, sleep scores.\nUseful for correlating recovery patterns with training load.\n\nArgs:\n    end_date: End date (YYYY-MM-DD), defaults to today\n    weeks: Number of weeks (default: 1, max: 4)\n",
+  "inputSchema": {
+   "properties": {
+    "end_date": {
+     "default": "",
+     "title": "End Date",
+     "type": "string"
+    },
+    "weeks": {
+     "default": 1,
+     "title": "Weeks",
+     "type": "integer"
+    }
+   },
+   "title": "get_weekly_wellness_summaryArguments",
+   "type": "object"
+  },
+  "name": "get_weekly_wellness_summary"
+ },
+ {
+  "description": "Get list of saved workouts from Garmin Connect.\n\nArgs:\n    count: Number of workouts to return (default: 20, max: 100)\n",
+  "inputSchema": {
+   "properties": {
+    "count": {
+     "default": 20,
+     "title": "Count",
+     "type": "integer"
+    }
+   },
+   "title": "get_workoutsArguments",
+   "type": "object"
+  },
+  "name": "get_workouts"
+ }
+]

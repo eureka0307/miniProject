@@ -143,11 +143,26 @@
   - 스냅샷 스텁 매칭
     - 매칭 키는 도구 이름 + 정규화한 핵심 인자입니다.
     - 날짜 인자(`date`, `start_date`, `end_date`, 이름에 "date"가 들어간 인자)는 YYYY-MM-DD로 맞추고, 상대 날짜는 snapshot_date 기준으로 계산합니다.
-    - `limit`, `start`, `offset`, `page`, `page_size`는 무시합니다. ID와 나머지 인자는 정확히 일치해야 합니다.
-    - 정확한 인자 이름은 `capture_snapshot.py`를 작성할 때 vendor 스키마로 확인합니다.
+    - `limit`, `start`, `offset`, `page`, `page_size`, `count`는 무시합니다. ID와 나머지 인자는 정확히 일치해야 합니다.
+      - `count`는 vendor 스키마를 보고 추가했습니다(Task 9, 2026-12-10). `get_recent_activities`와 `get_workouts`에서 목록 길이만 정하는 인자입니다. 무시하지 않으면 모델이 `count=1`로 부를 때 녹화와 맞지 않고, 다음 단계에 쓸 활동 ID도 못 받습니다.
+    - 값이 빈 문자열이나 null인 인자는 넘기지 않은 것과 같게 봅니다. vendor는 이때 기본값(오늘)을 씁니다.
+    - vendor 인자 이름(커밋 `bead78a`에서 확인): 날짜는 `date`, `start_date`, `end_date`, 활동 ID는 `activity_id`입니다. 그 밖에 `count`, `weeks`, `year`, `month`, `status`가 있습니다.
+    - 키 함수는 `eval/keys.py` 하나를 녹화와 스텁이 같이 씁니다.
+  - 스냅샷 구성 (`capture_snapshot.py`, Task 9)
+    - `tools.json`: 읽기 전용 도구 23개의 정의입니다.
+    - `responses/calls.json`: 문항별 기대 호출 경로의 응답입니다. 모델이 쓸 법한 인자 변형도 함께 녹화합니다. 예를 들어 날짜를 넣은 호출과 뺀 호출, '어젯밤'이면 녹화일과 그 전날을 모두 녹화합니다.
+    - `responses/history/`: analytics_json을 만들 12주치 지표 응답과 레이스 예측입니다. 동기화가 읽는 필드만 남깁니다.
+    - 날짜 없이 부르는 호출은 vendor 기본값인 오늘 기준으로 응답합니다. 그래서 녹화는 녹화일 당일에 합니다.
+    - 녹화 결과(2026-12-10): 호출 33건, 오류 0건입니다. 그중 `get_running_gear`와 `get_training_readiness`는 빈 목록으로 왔습니다. 이 두 문항은 도구 이름으로 채점하므로 점수에는 영향이 없습니다. Judge는 "데이터가 없다"는 답을 적합한 답으로 봅니다.
+  - 목록을 돌려주는 vendor 도구 응답 (Task 9에서 확인)
+    - FastMCP는 목록의 항목마다 텍스트 블록을 하나씩 만들고, 빈 목록이면 블록을 만들지 않습니다. 원래 목록은 `structuredContent["result"]`에 들어 있습니다.
+    - 그래서 `mcp_client.parse_result`는 이 값을 먼저 씁니다. 이전 코드는 첫 블록만 읽어서 첫 항목 하나만 남았습니다. 동기화가 쓰는 도구는 모두 dict를 돌려주므로 Task 5의 결과에는 영향이 없었습니다.
   - 스텁에 없는 호출에는 'not recorded' 오류를 돌려주고 계속 진행합니다. 그 문항도 채점하고, 누락은 점수와 별도로 경고로 보고합니다.
   - 평가 산출물
     - 파일: `eval/eval_set.json`, `eval/snapshot`(녹화일 포함), `eval/capture_snapshot.py`, `eval/run_eval.py`, `eval/rubric.md`
+    - `eval/snapshot`은 git에 커밋합니다. Garmin 로그인 없이도 같은 입력으로 AC7을 다시 돌릴 수 있게 하기 위해서입니다(사용자 확정, 2026-12-10).
+      - 저장하기 전에 응답마다 `sanitize.strip_identity`를 적용합니다. 신원 키를 지우고 문자열 속 이메일과 비밀값을 가립니다.
+      - 운동·회복 데이터(활동, 심박, 수면 등)는 남습니다. 평가에 필요하기 때문입니다.
     - 라이브 실행마다 git에서 제외된 경로에 리포트를 씁니다. 리포트에는 실행 번호, 문항별 결과, 정확도, 누락 경고, Judge 점수가 들어갑니다.
 - **감수하는 위험**: Garmin 로그인이나 MCP 하위 프로세스가 멈춰도 시간 제한을 두지 않습니다. 시간 제한과 재시도는 범위 밖이며, 사용자가 직접 멈추고 다시 실행합니다.
 - **환경**: Python 3.14와 호환되지 않으면 uv로 Python 3.12를 씁니다.

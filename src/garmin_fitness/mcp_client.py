@@ -30,9 +30,16 @@ def filter_allowed(names: list[str]) -> list[str]:
 
 
 def parse_result(result) -> Any:
-    """MCP 도구 결과에서 JSON 본문을 꺼냅니다. 오류 내용은 원문 대신 요약만 씁니다."""
+    """MCP 도구 결과에서 JSON 본문을 꺼냅니다. 오류 내용은 원문 대신 요약만 씁니다.
+
+    목록을 돌려주는 도구는 FastMCP가 항목마다 텍스트 블록을 하나씩 만들고(빈 목록이면 블록 없음),
+    원래 목록은 structuredContent["result"]에 넣습니다. 그래서 그 값을 먼저 씁니다(Task 9에서 확인).
+    """
     if result.isError:
         raise ToolCallError("도구가 오류를 돌려줌")
+    structured = getattr(result, "structuredContent", None)
+    if isinstance(structured, dict) and set(structured) == {"result"} and isinstance(structured["result"], list):
+        return structured["result"]
     texts = [c.text for c in result.content if getattr(c, "type", "") == "text"]
     if not texts:
         return None

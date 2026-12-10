@@ -1,0 +1,102 @@
+[
+  {
+    "question": "최근에 뛴 러닝 활동 5개를 날짜, 거리, 평균 페이스로 보여 줘.",
+    "expected_source": "get_recent_activities",
+    "type": "single_tool"
+  },
+  {
+    "question": "2026년 11월 한 달 동안 총 몇 km를 뛰었고, 10월보다 얼마나 늘었어?",
+    "expected_source": "get_monthly_running_summary",
+    "type": "single_tool"
+  },
+  {
+    "question": "최근 4주 동안 주마다 몇 km씩 뛰었는지 주간 요약으로 알려 줘.",
+    "expected_source": "get_weekly_running_summary",
+    "type": "single_tool"
+  },
+  {
+    "question": "지금 내 훈련 상태가 Productive인지 Maintaining인지 같은 Garmin 훈련 상태를 알려 줘.",
+    "expected_source": "get_training_status",
+    "type": "single_tool"
+  },
+  {
+    "question": "오늘 훈련 준비도(Training Readiness) 점수가 몇 점이야?",
+    "expected_source": "get_training_readiness",
+    "type": "single_tool"
+  },
+  {
+    "question": "내 젖산 역치 심박수와 역치 페이스를 알려 줘.",
+    "expected_source": "get_lactate_threshold",
+    "type": "single_tool"
+  },
+  {
+    "question": "내가 실제로 뛰어서 세운 개인 최고 기록(PR)을 거리별로 알려 줘.",
+    "expected_source": "get_personal_records",
+    "type": "single_tool"
+  },
+  {
+    "question": "지금 쓰는 러닝화들의 누적 거리가 각각 얼마야?",
+    "expected_source": "get_running_gear",
+    "type": "single_tool"
+  },
+  {
+    "question": "어젯밤 수면에서 깊은 수면과 렘수면은 각각 몇 분이었어?",
+    "expected_source": "get_sleep_data",
+    "type": "single_tool"
+  },
+  {
+    "question": "Garmin Connect에 저장해 둔 워크아웃 목록을 보여 줘.",
+    "expected_source": "get_workouts",
+    "type": "single_tool"
+  },
+  {
+    "question": "가장 최근에 뛴 러닝의 km별 스플릿 페이스를 알려 줘.",
+    "expected_source": "get_recent_activities, get_activity_splits",
+    "type": "multi_tool"
+  },
+  {
+    "question": "가장 최근 러닝에서 심박 존별로 몇 분씩 있었는지 알려 줘.",
+    "expected_source": "get_recent_activities, get_activity_hr_zones",
+    "type": "multi_tool"
+  },
+  {
+    "question": "가장 최근 러닝을 할 때 기온과 습도는 어땠어?",
+    "expected_source": "get_recent_activities, get_activity_weather",
+    "type": "multi_tool"
+  },
+  {
+    "question": "가장 최근 러닝의 훈련 효과(유산소/무산소)와 평균 케이던스를 활동 상세로 알려 줘.",
+    "expected_source": "get_recent_activities, get_activity_detail",
+    "type": "multi_tool"
+  },
+  {
+    "question": "2026-12-01부터 2026-12-07까지 뛴 러닝 중 첫 번째 러닝의 심박 존 분포를 알려 줘.",
+    "expected_source": "get_activities_by_date, get_activity_hr_zones",
+    "type": "multi_tool"
+  },
+  {
+    "question": "오늘 훈련 준비도 점수와 어젯밤 수면 시간을 같이 알려 줘.",
+    "expected_source": "get_training_readiness, get_sleep_data",
+    "type": "multi_tool"
+  },
+  {
+    "question": "지금 Garmin 훈련 상태와 젖산 역치 페이스를 같이 보고, 역치 훈련을 해도 되는 상태인지 알려 줘.",
+    "expected_source": "get_training_status, get_lactate_threshold",
+    "type": "multi_tool"
+  },
+  {
+    "question": "이번 주 러닝 거리 요약과 이번 주 일별 스트레스 추이를 같이 보여 줘.",
+    "expected_source": "get_weekly_running_summary, get_weekly_wellness_summary",
+    "type": "multi_tool"
+  },
+  {
+    "question": "4주 뒤 내 VO2max는 얼마로 예측돼?",
+    "expected_source": "none",
+    "type": "no_tool"
+  },
+  {
+    "question": "지난 12주 동안 HRV는 어떻게 변했어?",
+    "expected_source": "none",
+    "type": "no_tool"
+  }
+]
