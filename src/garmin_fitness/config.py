@@ -2,13 +2,19 @@
 
 - vendor MCP 서버 실행 방법 (Task 1)
 - 기준 날짜, 캐시 경로, 창 길이, 허용 도구 목록 (Task 2)
+- Bedrock 모델 설정과 `.env` 로딩 (Task 4)
 
-비밀 정보 규칙: 이 모듈은 `.env`의 **값을 읽지 않습니다.** 파일 경로만 vendor
-프로세스(`uv run --env-file`)에 넘기고, 값은 vendor 프로세스 안에서만 쓰입니다.
+비밀 정보 규칙
+- Garmin 자격 증명: `.env` 경로만 vendor 프로세스(`uv run --env-file`)에 넘깁니다.
+- AWS 자격 증명: `load_env()`가 python-dotenv로 `.env`를 프로세스 환경 변수에 올리고,
+  boto3가 거기서 읽습니다. 앱 코드는 그 값을 꺼내 쓰거나 출력하지 않습니다.
 """
 
+import os
 from datetime import date, timedelta
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 # project/ 폴더 (src/garmin_fitness/config.py 기준 두 단계 위)
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -58,6 +64,27 @@ WINDOW_DAYS = WINDOW_WEEKS * 7
 
 # SQLite 캐시 (git 제외). 테스트는 임시 경로를 넘깁니다.
 CACHE_PATH = PROJECT_ROOT / "data" / "fitness.sqlite"
+
+# Bedrock (사용자 확정, 2026-12-10): Claude Sonnet 4.5, us-east-1.
+# Sonnet 4.5는 on-demand 직접 호출이 안 되어 교차 리전 추론 프로필 ID를 씁니다.
+# 환경 변수 BEDROCK_MODEL_ID / BEDROCK_REGION으로 바꿀 수 있습니다.
+DEFAULT_BEDROCK_MODEL_ID = "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+DEFAULT_BEDROCK_REGION = "us-east-1"
+BEDROCK_TEMPERATURE = 0.0
+
+
+def load_env() -> None:
+    """`.env`가 있으면 프로세스 환경 변수에 올립니다. 이미 있는 값은 덮어쓰지 않습니다."""
+    if ENV_FILE.exists():
+        load_dotenv(ENV_FILE, override=False)
+
+
+def bedrock_model_id() -> str:
+    return os.environ.get("BEDROCK_MODEL_ID", DEFAULT_BEDROCK_MODEL_ID)
+
+
+def bedrock_region() -> str:
+    return os.environ.get("BEDROCK_REGION", DEFAULT_BEDROCK_REGION)
 
 
 def snapshot_date() -> date:

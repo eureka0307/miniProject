@@ -112,6 +112,11 @@
 - **UI와 에이전트**
   - 화면은 Streamlit 대시보드이고, LLM은 AWS Bedrock Claude입니다.
   - LangGraph 에이전트는 langchain-mcp-adapters로 읽기 전용 Garmin MCP 도구만 씁니다.
+  - Bedrock 모델은 Claude Sonnet 4.5, 리전은 us-east-1입니다. Sonnet 4.5는 on-demand 직접 호출이 안 되므로 교차 리전 추론 프로필 ID `us.anthropic.claude-sonnet-4-5-20250929-v1:0`을 씁니다. temperature는 0입니다. 환경 변수 `BEDROCK_MODEL_ID`, `BEDROCK_REGION`으로 바꿀 수 있습니다(사용자 확정, 2026-12-10).
+  - AWS 자격 증명은 `config.load_env()`가 python-dotenv로 `sds-ax-practice/.env`를 프로세스 환경 변수에 올리고, boto3가 거기서 읽습니다. 앱 코드는 그 값을 꺼내 쓰거나 출력하지 않습니다.
+  - 최소 버전(Task 4)부터 MCP 도구를 등록합니다. 도구는 `ALLOWED_TOOLS`로 거른 것만 넘기고, 세션 없이 불러오므로 도구를 부를 때마다 vendor 서버를 새로 띄웁니다(사용자 확정, 2026-12-10).
+  - 채팅은 질문마다 독립 실행합니다. 이전 대화 기록은 모델에 넘기지 않습니다.
+  - Streamlit은 `localhost`에서만 열고 사용 통계 전송을 끕니다(`.streamlit/config.toml`).
 - **평가**
   - 평가는 실제 계정에서 한 번 녹화한 MCP 응답 스냅샷으로 오프라인에서 돌립니다.
     - `capture_snapshot.py`가 20문항마다 기대 호출 경로를 녹화합니다. 앞 결과에서 받은 ID로 이어서 부르는 호출도 포함합니다.
@@ -185,7 +190,7 @@
 - 에이전트 테스트는 가짜 채팅 모델을 쓰므로 Bedrock을 부르지 않습니다.
 - `eval/run_eval.py`는 작업 폴더에 파일을 쓰지 않거나, 쓰더라도 git에서 제외된 출력 경로에만 씁니다.
 - SQLite 캐시 경로는 설정할 수 있게 만들어, 테스트에서는 임시 폴더를 씁니다.
-- 라이브 평가에는 환경에 유효한 AWS Bedrock 자격 증명이 있어야 합니다. Bedrock 모델 ID는 구현할 때 정합니다.
+- 라이브 평가에는 환경에 유효한 AWS Bedrock 자격 증명이 있어야 합니다. Bedrock 모델 ID와 리전은 4장 'UI와 에이전트'를 따릅니다.
 - 루브릭 항목은 수치 충실도, 해석의 정확성, 정직한 표시('추정' / '데이터 부족' / '지원 안 됨'), 명료성이며, 항목마다 1~5점 앵커가 있습니다.
 
 ## 6. 데이터 구조

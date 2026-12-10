@@ -1,0 +1,7 @@
+# 건강 데이터를 다루므로 이 컴퓨터에서만 열리게 하고, Streamlit 사용 통계 전송을 끕니다.
+[server]
+address = "localhost"
+headless = true
+
+[browser]
+gatherUsageStats = false

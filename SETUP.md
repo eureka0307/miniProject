@@ -35,7 +35,8 @@ uv run python scripts/auth.py
 cd ../..
 ```
 - 이메일, 비밀번호, MFA 코드를 입력하면 `~/.garminconnect`에 토큰이 저장됩니다.
-- 앱은 `.env` 값을 읽지 않습니다. `sds-ax-practice/.env`가 있으면 `uv run --env-file`로 vendor 프로세스에 경로만 넘깁니다(`src/garmin_fitness/config.py`).
+- Garmin 자격 증명: `sds-ax-practice/.env`가 있으면 `uv run --env-file`로 vendor 프로세스에 경로만 넘깁니다(`src/garmin_fitness/config.py`).
+- AWS 자격 증명: 에이전트를 만들 때 `config.load_env()`가 같은 `.env`를 프로세스 환경 변수에 올리고 boto3가 읽습니다. 앱 코드는 값을 출력하지 않습니다.
 
 ## 4. 확인
 ```powershell
@@ -47,3 +48,9 @@ cd ../..
 .venv\Scripts\python scripts\inspect_fields.py
 ```
 지표 도구 6개 응답의 키 경로와 타입이 나옵니다. 값은 출력하지 않습니다.
+
+## 5. 대시보드 실행
+```powershell
+.venv\Scripts\streamlit run app.py
+```
+- http://localhost:8501 에서 열립니다. 채팅은 실제 Bedrock(Claude Sonnet 4.5, us-east-1)을 부릅니다.

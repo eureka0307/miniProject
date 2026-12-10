@@ -84,7 +84,7 @@ project/
 | `CACHE_PATH` | `project/data/fitness.sqlite` | 테스트는 임시 폴더를 씀. git 제외 |
 | `WINDOW_WEEKS` / `HORIZON_WEEKS` | 12 / 4 | 상수 |
 | `ALLOWED_TOOLS` | vendor 확인 후 확정 (§10) | 명시적 목록. `create_running_workout`은 넣지 않음 |
-| `BEDROCK_MODEL_ID` | 구현 시 결정 | 환경 변수로 받음 |
+| `BEDROCK_MODEL_ID` / `BEDROCK_REGION` | `us.anthropic.claude-sonnet-4-5-20250929-v1:0` / `us-east-1` | 환경 변수로 바꿀 수 있음 (사용자 확정, 2026-12-10) |
 | Garmin 자격 증명 | `sds-ax-practice/.env` | vendor 프로세스 환경으로만 넘김. 앱 코드에서 읽거나 출력하지 않음 |
 
 ## 4. SQLite 스키마 (`cache.py`)
