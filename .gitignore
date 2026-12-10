@@ -17,3 +17,6 @@ __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
+
+# vendor: clone만 하고 커밋하지 않음 (SETUP.md 참고)
+vendor/

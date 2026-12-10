@@ -145,6 +145,31 @@
   - 목표 날짜 예측, 훈련 제안
   - MCP·Bedrock 호출용 시간 제한·재시도 프레임워크
 
+## 4-1. vendor 확인 결과 (Task 1, 2026-12-10)
+- vendor 기준: `leewnsdud/garmin-connect-mcp` 커밋 `bead78a`(2026-02-21). 설치 방법은 [SETUP.md](../SETUP.md)를 따릅니다.
+  - vendor 코드는 `garminconnect` 0.2.x(garth) 기준입니다. 그런데 lock 파일이 없어서 그대로 설치하면 0.3.x와 mcp 2.x가 깔리고 서버가 동작하지 않습니다.
+  - 그래서 vendor의 `uv.lock`(git 제외 파일)에서 `garminconnect<0.3`, `mcp<2`로 고정합니다. vendor 코드는 수정하지 않습니다.
+- 인증
+  - `scripts/auth.py`를 대화형으로 실행해 로그인합니다(MFA 지원). 토큰은 `~/.garminconnect/oauth1_token.json`, `oauth2_token.json`에 저장됩니다.
+  - 앱은 `.env` 값을 읽지 않습니다. `uv run --env-file`로 vendor 프로세스에 경로만 넘깁니다.
+- 도구: 모두 24개이고, 쓰기 도구는 `create_running_workout` 하나입니다(코드로 확인).
+  - `ALLOWED_TOOLS` 제안: 이를 뺀 읽기 전용 23개 전부입니다. **사용자 확인 대기**
+- 지표별 하루 값 출처 (모두 `date` 인자 하나, 하루에 1번 호출)
+
+  | 지표 | 도구 | 값 필드 | 날짜 필드 |
+  |---|---|---|---|
+  | vo2max | `get_vo2max_and_fitness` | `max_metrics[0].generic.vo2MaxPreciseValue` (없으면 `vo2MaxValue`) | `max_metrics[0].generic.calendarDate` |
+  | hrv | `get_hrv_data` | `hrvSummary.lastNightAvg` | `hrvSummary.calendarDate` |
+  | sleep | `get_sleep_data` | `dailySleepDTO.sleepScores.overall.value` | `dailySleepDTO.calendarDate` |
+  | resting_hr | `get_heart_rate_data` | `heart_rates.restingHeartRate` | `heart_rates.calendarDate` |
+  | body_battery | `get_daily_wellness` | `stress.bodyBatteryValuesArray[*][2]`의 최댓값 (인덱스 2 = `bodyBatteryLevel`, 설명자 목록으로 확인) | `stress.calendarDate` |
+  | (비교용) 레이스 예측 | `get_race_predictions` | `time5K`, `time10K`, `timeHalfMarathon`, `timeMarathon` (초) | `calendarDate` |
+
+  - 위 표는 2026-12-09 하루치 응답 1건으로 확인했습니다. 기록이 없는 날의 응답 모양(빈 목록, null)은 Task 5에서 스키마 검사를 만들 때 확인합니다.
+- 신원 필드
+  - vendor의 `strip_pii`가 이미 `userProfilePK`, `displayName`, `ownerId`, 좌표 등을 지웁니다.
+  - 앱이 추가로 지울 후보: `deviceId`, `dailySleepDTO.id`. Task 7에서 확정합니다.
+
 ## 5. 가정 사항
 - 동기화 테스트용 녹화 응답은 `tests/fixtures/mcp_responses`에, 평가 스냅샷은 `eval/snapshot`에 둡니다.
 - 대시보드 테스트는 `streamlit.testing.v1.AppTest`와 가짜 에이전트를 씁니다.
